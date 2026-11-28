@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
-import {lowerBrightness} from '../extension/brightness.js';
+import {lowerBrightness, plan} from '../extension/brightness.js';
 
 const panel = (value, min = 4, max = 400) => ({value, min, max});
 
@@ -51,4 +51,73 @@ test('nothing is set when a number is missing or a range is wrong', () => {
     assert.equal(lowerBrightness(panel(Number.NaN), panel(5)), null);
     assert.equal(lowerBrightness(panel(5, 400, 4), panel(5)), null);
     assert.equal(lowerBrightness(panel(5), panel(5, 400, 4)), null);
+});
+
+const backlight = (value, min = 4, max = 400) => ({
+    brightness: value,
+    brightness_min: min,
+    brightness_max: max,
+});
+const monitor = (connector, light) => ({
+    get_connector: () => connector,
+    get_backlight: () => light,
+});
+const manager = (...monitors) => ({get_monitors: () => monitors});
+
+test('plan sets the lower backlight to the place of the upper one', () => {
+    const upper = backlight(100);
+    const lower = backlight(30, 0, 100);
+    const {watch, set} = plan(manager(monitor('A', upper), monitor('B', lower)), 'A', 'B');
+
+    assert.deepEqual(watch, [upper, lower]);
+    assert.equal(set.backlight, lower);
+    assert.equal(set.value, 24);
+});
+
+test('plan sets nothing when the lower backlight has the place already', () => {
+    const lower = backlight(100);
+    const {set} = plan(manager(monitor('A', backlight(100)), monitor('B', lower)), 'A', 'B');
+
+    assert.equal(set, null);
+});
+
+test('plan sets a change of the lower backlight alone back, once', () => {
+    const upper = backlight(100);
+    const lower = backlight(300);
+    const m = manager(monitor('A', upper), monitor('B', lower));
+    const {set} = plan(m, 'A', 'B');
+
+    assert.equal(set.value, 100);
+    lower.brightness = set.value;
+    assert.equal(plan(m, 'A', 'B').set, null);
+});
+
+test('plan watches the upper backlight only when the lower panel is away', () => {
+    const upper = backlight(100);
+    const {watch, set} = plan(manager(monitor('A', upper)), 'A', 'B');
+
+    assert.deepEqual(watch, [upper]);
+    assert.equal(set, null);
+});
+
+test('plan does nothing when the lower monitor has no backlight', () => {
+    const upper = backlight(100);
+    const {watch, set} = plan(manager(monitor('A', upper), {get_connector: () => 'B'}), 'A', 'B');
+
+    assert.deepEqual(watch, [upper]);
+    assert.equal(set, null);
+});
+
+test('plan does nothing when the upper panel or its backlight is away', () => {
+    const none = {watch: [], set: null};
+
+    assert.deepEqual(plan(manager(monitor('B', backlight(5))), 'A', 'B'), none);
+    assert.deepEqual(plan(manager(monitor('A', null), monitor('B', backlight(5))), 'A', 'B'), none);
+});
+
+test('plan does nothing when the manager cannot list monitors', () => {
+    const none = {watch: [], set: null};
+
+    assert.deepEqual(plan(null, 'A', 'B'), none);
+    assert.deepEqual(plan({}, 'A', 'B'), none);
 });

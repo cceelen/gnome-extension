@@ -22,7 +22,7 @@ import Shell from 'gi://Shell';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {lowerBrightness} from './brightness.js';
+import {plan} from './brightness.js';
 import {applyLayout, currentState} from './display.js';
 import {toggle} from './layout.js';
 import {find} from './state.js';
@@ -82,23 +82,6 @@ function monitorAt({x, y}) {
         if (geometry.x === x && geometry.y === y) return index;
     }
     return -1;
-}
-
-/** The backlight of the monitor with this connector; null if there is none. */
-function backlightOf(manager, connector) {
-    const monitor = manager.get_monitors().find((m) => m.get_connector() === connector);
-
-    return monitor?.get_backlight?.() ?? null;
-}
-
-/** {value, min, max} of a backlight, as brightness.js takes it. */
-function rangeOf(backlight) {
-    if (!backlight) return null;
-    return {
-        value: backlight.brightness,
-        min: backlight.brightness_min,
-        max: backlight.brightness_max,
-    };
 }
 
 /** Move a window to another monitor, to the same place on it. */
@@ -173,21 +156,15 @@ export default class ZenbookDuoKeys extends Extension {
         this._saved = null;
     }
 
-    /**
-     * Follow the brightness of the upper panel, and set the lower panel at
-     * once. The lower panel is not followed: a set that does not change the
-     * value is not made, so a change that comes back ends there.
-     */
+    /** Follow the brightness of both panels, and set the lower panel at once. */
     _watchBrightness() {
         this._unwatchBrightness();
-
-        const upper = backlightOf(this._brightnessManager, UPPER);
-
-        if (!upper) return;
-        this._backlightHandlers.push([
-            upper,
-            upper.connect('notify::brightness', () => this._syncBrightness()),
-        ]);
+        for (const backlight of plan(this._brightnessManager, UPPER, LOWER).watch) {
+            this._backlightHandlers.push([
+                backlight,
+                backlight.connect('notify::brightness', () => this._syncBrightness()),
+            ]);
+        }
         this._syncBrightness();
     }
 
@@ -197,13 +174,9 @@ export default class ZenbookDuoKeys extends Extension {
     }
 
     _syncBrightness() {
-        const lower = backlightOf(this._brightnessManager, LOWER);
-        const value = lowerBrightness(
-            rangeOf(backlightOf(this._brightnessManager, UPPER)),
-            rangeOf(lower),
-        );
+        const {set} = plan(this._brightnessManager, UPPER, LOWER);
 
-        if (value !== null) lower.set_brightness(value);
+        if (set) set.backlight.set_brightness(set.value);
     }
 
     _bind(key, action) {
