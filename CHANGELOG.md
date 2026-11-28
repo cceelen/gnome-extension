@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/cceelen/gnome-extension/compare/v0.7.0...v0.7.1) (2026-11-28)
+
+
+### Bug Fixes
+
+* **keys:** keep the brightness of the lower panel through GNOME Shell ([f187985](https://github.com/cceelen/gnome-extension/commit/f18798545800064bf8fe0ae601def06c2d505bf0))
+
 ## [0.7.0](https://github.com/cceelen/gnome-extension/compare/v0.6.2...v0.7.0) (2026-11-05)
 
 
