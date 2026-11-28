@@ -21,6 +21,7 @@ const entry = (zip, name) => execFileSync('unzip', ['-p', zip, name], {encoding:
 const EXTENSIONS = {
     'gnome-keys': [
         'LICENSE',
+        'brightness.js',
         'display.js',
         'extension.js',
         'layout.js',
