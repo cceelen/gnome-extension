@@ -27,3 +27,47 @@ export function lowerBrightness(upper, lower) {
 
     return target === lower.value ? null : target;
 }
+
+/** {value, min, max} of a MetaBacklight; null if there is none. */
+function rangeOf(backlight) {
+    if (!backlight) return null;
+    return {
+        value: backlight.brightness,
+        min: backlight.brightness_min,
+        max: backlight.brightness_max,
+    };
+}
+
+/** The backlight of the monitor with this connector; null if there is none. */
+function backlightOf(monitors, connector) {
+    const monitor = monitors.find((m) => m.get_connector() === connector);
+
+    return monitor?.get_backlight?.() ?? null;
+}
+
+/**
+ * What to do with the two panels now, from the MetaMonitorManager `manager`:
+ * `watch` lists the backlights whose `notify::brightness` is to be followed,
+ * and `set` is null or {backlight, value}, the lower backlight and its new
+ * value. The lower panel is followed too, so that a change of it alone is set
+ * back. This ends: the set gives the value that `lowerBrightness` then finds
+ * on the lower panel, and a set that does not change the value is not made.
+ */
+export function plan(manager, upperConnector, lowerConnector) {
+    const none = {watch: [], set: null};
+
+    if (typeof manager?.get_monitors !== 'function') return none;
+
+    const monitors = manager.get_monitors();
+    const upper = backlightOf(monitors, upperConnector);
+    const lower = backlightOf(monitors, lowerConnector);
+
+    if (!upper) return none;
+
+    const value = lowerBrightness(rangeOf(upper), rangeOf(lower));
+
+    return {
+        watch: lower ? [upper, lower] : [upper],
+        set: value === null ? null : {backlight: lower, value},
+    };
+}

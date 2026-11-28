@@ -1,8 +1,9 @@
 # Zenbook Duo keys
 
 **A GNOME Shell extension for the ASUS Zenbook Duo UX8406. It gives a function
-to two keys of the keyboard that need the desktop, and gives each touchscreen
-its screen. The keys need the keyboard package from
+to two keys of the keyboard that need the desktop, gives each touchscreen its
+screen, and keeps the brightness of the two screens together. The keys need the
+keyboard package from
 [asus-zenbook-duo-ux8406](https://github.com/cceelen/asus-zenbook-duo-ux8406).**
 
 ## Keys
@@ -20,9 +21,10 @@ install. The extension cannot install it.
 
 ## Brightness
 
-The extension keeps the brightness of the lower screen equal to that of the
-upper screen, through GNOME Shell. It sets the lower screen when the upper
-screen changes and when a monitor comes back. It does nothing on a GNOME Shell
+The lower screen gets the same place in its brightness range as the upper
+screen, through GNOME Shell. The extension sets it at the start, when the upper
+screen changes, and when a monitor comes back. A change of the lower screen
+alone is set back to that place. The extension does nothing on a GNOME Shell
 that cannot read the brightness of a monitor.
 
 ## Touch
