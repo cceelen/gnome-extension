@@ -10,8 +10,8 @@
 // The keyboard delivers these keys only with asus-zenbook-duo-ux8406-keyboard-bpf, as F18
 // (XF86Launch9) and F19. On any other model the extension binds nothing.
 //
-// It keeps the brightness of the lower panel equal to that of the upper panel,
-// through the compositor: refer to brightness.js.
+// It gives the lower panel the brightness of the upper panel, through the
+// compositor: refer to brightness.js.
 //
 // It also tells the compositor which panel each touchscreen and pen belongs
 // to, where the user has set nothing: refer to touch.js.
@@ -159,13 +159,15 @@ export default class ZenbookDuoKeys extends Extension {
     /** Follow the brightness of both panels, and set the lower panel at once. */
     _watchBrightness() {
         this._unwatchBrightness();
-        for (const backlight of plan(this._brightnessManager, UPPER, LOWER).watch) {
+        const {watch, set} = plan(this._brightnessManager, UPPER, LOWER);
+
+        for (const backlight of watch) {
             this._backlightHandlers.push([
                 backlight,
                 backlight.connect('notify::brightness', () => this._syncBrightness()),
             ]);
         }
-        this._syncBrightness();
+        set?.backlight.set_brightness(set.value);
     }
 
     _unwatchBrightness() {
@@ -176,7 +178,7 @@ export default class ZenbookDuoKeys extends Extension {
     _syncBrightness() {
         const {set} = plan(this._brightnessManager, UPPER, LOWER);
 
-        if (set) set.backlight.set_brightness(set.value);
+        set?.backlight.set_brightness(set.value);
     }
 
     _bind(key, action) {

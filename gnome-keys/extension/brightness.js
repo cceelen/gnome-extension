@@ -50,19 +50,15 @@ function backlightOf(monitors, connector) {
  * `watch` lists the backlights whose `notify::brightness` is to be followed,
  * and `set` is null or {backlight, value}, the lower backlight and its new
  * value. The lower panel is followed too, so that a change of it alone is set
- * back. This ends: the set gives the value that `lowerBrightness` then finds
- * on the lower panel, and a set that does not change the value is not made.
+ * back. This ends if GNOME Shell keeps the value that it is given: a set that
+ * does not change the value is not made. Not verified on the hardware.
  */
 export function plan(manager, upperConnector, lowerConnector) {
-    const none = {watch: [], set: null};
-
-    if (typeof manager?.get_monitors !== 'function') return none;
-
     const monitors = manager.get_monitors();
     const upper = backlightOf(monitors, upperConnector);
     const lower = backlightOf(monitors, lowerConnector);
 
-    if (!upper) return none;
+    if (!upper) return {watch: [], set: null};
 
     const value = lowerBrightness(rangeOf(upper), rangeOf(lower));
 
