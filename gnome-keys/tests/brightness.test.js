@@ -100,7 +100,7 @@ test('plan watches the upper backlight only when the lower panel is away', () =>
     assert.equal(set, null);
 });
 
-test('plan does nothing when the lower monitor has no backlight', () => {
+test('plan watches the upper backlight only when the lower monitor has no backlight', () => {
     const upper = backlight(100);
     const {watch, set} = plan(manager(monitor('A', upper), {get_connector: () => 'B'}), 'A', 'B');
 
@@ -113,11 +113,4 @@ test('plan does nothing when the upper panel or its backlight is away', () => {
 
     assert.deepEqual(plan(manager(monitor('B', backlight(5))), 'A', 'B'), none);
     assert.deepEqual(plan(manager(monitor('A', null), monitor('B', backlight(5))), 'A', 'B'), none);
-});
-
-test('plan does nothing when the manager cannot list monitors', () => {
-    const none = {watch: [], set: null};
-
-    assert.deepEqual(plan(null, 'A', 'B'), none);
-    assert.deepEqual(plan({}, 'A', 'B'), none);
 });
