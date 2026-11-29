@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.8.0](https://github.com/cceelen/gnome-extension/compare/v0.7.1...v0.8.0) (2026-11-29)
+
+
+### Features
+
+* **keys:** operate on the UX8407 ([ef30ee6](https://github.com/cceelen/gnome-extension/commit/ef30ee6621e75fd13b74ddaa35aa1f38388b4478))
+
+
+### Bug Fixes
+
+* **keys:** set back a change of the lower panel alone ([f7d400e](https://github.com/cceelen/gnome-extension/commit/f7d400e0a6d58e0614d8a59d9c40d05ba020fe9d))
+
 ## [0.7.1](https://github.com/cceelen/gnome-extension/compare/v0.7.0...v0.7.1) (2026-11-28)
 
 
